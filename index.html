@@ -1,255 +1,546 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>آلة حاسبة - محمد احمد</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&display=swap');
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Cairo', sans-serif;
-        }
-
-        body {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            background: radial-gradient(circle at center, #1a1a2e 0%, #0f0f1a 100%);
-            overflow: hidden;
-        }
-
-        /* حاوية الآلة الحاسبة */
-        .calculator {
-            position: relative;
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(15px);
-            -webkit-backdrop-filter: blur(15px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            border-radius: 25px;
-            padding: 25px;
-            width: 340px;
-            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
-            z-index: 1;
-        }
-
-        /* شاشة العرض */
-        .display {
-            width: 100%;
-            height: 85px;
-            background: rgba(0, 0, 0, 0.4);
-            border: none;
-            border-radius: 15px;
-            margin-bottom: 20px;
-            padding: 15px;
-            text-align: left;
-            direction: ltr;
-            color: #fff;
-            font-size: 2.2rem;
-            font-weight: bold;
-            box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.5);
-            overflow-x: auto;
-        }
-
-        /* منطقة الأزرار */
-        .buttons-container {
-            position: relative;
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 12px;
-            direction: ltr;
-        }
-
-        /* الكلمة المتوهجة في المنتصف */
-        .glowing-watermark {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%) rotate(-12deg);
-            font-size: 2.1rem;
-            font-weight: 800;
-            color: #fff;
-            pointer-events: none; /* حتى لا تمنع الضغط على الأزرار خلفها */
-            z-index: 10;
-            white-space: nowrap;
-            text-shadow: 
-                0 0 7px #fff,
-                0 0 15px #00f3ff,
-                0 0 30px #00f3ff,
-                0 0 60px #00f3ff;
-            animation: pulseGlow 2.5s infinite alternate;
-        }
-
-        @keyframes pulseGlow {
-            0% {
-                opacity: 0.85;
-                text-shadow: 
-                    0 0 5px #fff,
-                    0 0 10px #00f3ff,
-                    0 0 20px #00f3ff;
-            }
-            100% {
-                opacity: 1;
-                text-shadow: 
-                    0 0 10px #fff,
-                    0 0 25px #00f3ff,
-                    0 0 45px #00f3ff,
-                    0 0 80px #0066ff;
-            }
-        }
-
-        /* تنسيق الأزرار */
-        button {
-            position: relative;
-            z-index: 2;
-            height: 58px;
-            border: none;
-            border-radius: 15px;
-            background: rgba(255, 255, 255, 0.08);
-            color: #ffffff;
-            font-size: 1.3rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-        }
-
-        button:hover {
-            background: rgba(255, 255, 255, 0.18);
-            transform: translateY(-2px);
-        }
-
-        button:active {
-            transform: scale(0.94);
-        }
-
-        /* أزرار العمليات */
-        .operator {
-            background: rgba(0, 243, 255, 0.15);
-            color: #00f3ff;
-        }
-
-        .operator:hover {
-            background: rgba(0, 243, 255, 0.3);
-        }
-
-        /* زر المسح */
-        .clear {
-            background: rgba(255, 71, 87, 0.2);
-            color: #ff4757;
-        }
-
-        .clear:hover {
-            background: rgba(255, 71, 87, 0.35);
-        }
-
-        /* زر يساوي */
-        .equal {
-            grid-column: span 2;
-            background: linear-gradient(135deg, #00f3ff, #0066ff);
-            color: #fff;
-            box-shadow: 0 0 15px rgba(0, 243, 255, 0.4);
-        }
-
-        .equal:hover {
-            box-shadow: 0 0 25px rgba(0, 243, 255, 0.7);
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion Guard</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;padding:18px;
+  background:#080d18;color:white;
+  font-family:Arial,sans-serif;
+}
+main{max-width:650px;margin:auto}
+h1{color:#78a0ff}
+.card{
+  background:#151f32;
+  border:1px solid #2a3b57;
+  padding:16px;border-radius:16px;margin:14px 0;
+}
+.viewer{
+  position:relative;background:#000;
+  border-radius:13px;overflow:hidden;
+}
+video{width:100%;display:block}
+#overlay{
+  position:absolute;inset:0;
+  width:100%;height:100%;
+  pointer-events:none;
+}
+button,select{
+  padding:13px;border:0;border-radius:10px;
+  background:#4269ef;color:white;
+  font-size:15px;margin:5px 2px;
+}
+button:disabled{opacity:.4}
+.stop{background:#b72e43}
+.status{
+  padding:14px;background:#203047;
+  border-radius:10px;margin-top:12px;
+  color:#7fffb0;
+}
+.danger{color:#ff5555!important;background:#3d1723!important}
+label{display:block;margin:13px 0}
+input{width:100%}
+small{color:#abbad0;line-height:1.8}
+.stat{
+  display:flex;justify-content:space-between;
+  padding:9px 0;border-bottom:1px solid #29364b;
+}
+</style>
 </head>
+
 <body>
+<main>
+<h1>🛡️ MOTION GUARD</h1>
+<p>نظام اكتشاف الحركة والإنذار الفوري</p>
 
-    <div class="calculator">
-        <!-- شاشة عرض الأرقام -->
-        <input type="text" class="display" id="display" readonly placeholder="0">
-        
-        <div class="buttons-container">
-            <!-- الاسم المتوهج في المنتصف -->
-            <div class="glowing-watermark">محمد احمد</div>
+<div class="card">
+  <div class="viewer">
+    <video id="video" autoplay playsinline muted></video>
+    <canvas id="overlay"></canvas>
+  </div>
 
-            <!-- الأزرار -->
-            <button class="clear" onclick="clearDisplay()">C</button>
-            <button class="operator" onclick="deleteLast()">⌫</button>
-            <button class="operator" onclick="appendValue('%')">%</button>
-            <button class="operator" onclick="appendValue('/')">÷</button>
+  <select id="camera" style="width:100%">
+    <option value="">الكاميرا الخلفية الافتراضية</option>
+  </select>
 
-            <button onclick="appendValue('7')">7</button>
-            <button onclick="appendValue('8')">8</button>
-            <button onclick="appendValue('9')">9</button>
-            <button class="operator" onclick="appendValue('*')">×</button>
+  <button id="start">▶ تشغيل الرصد</button>
+  <button id="stop" class="stop" disabled>إيقاف الرصد</button>
 
-            <button onclick="appendValue('4')">4</button>
-            <button onclick="appendValue('5')">5</button>
-            <button onclick="appendValue('6')">6</button>
-            <button class="operator" onclick="appendValue('-')">−</button>
+  <div id="status" class="status">النظام متوقف</div>
+</div>
 
-            <button onclick="appendValue('1')">1</button>
-            <button onclick="appendValue('2')">2</button>
-            <button onclick="appendValue('3')">3</button>
-            <button class="operator" onclick="appendValue('+')">+</button>
+<div class="card">
+  <h3>⚙️ إعدادات الرصد</h3>
 
-            <button onclick="appendValue('0')">0</button>
-            <button onclick="appendValue('.')">.</button>
-            <button class="equal" onclick="calculate()">=</button>
-        </div>
-    </div>
+  <label>
+    حساسية الحركة:
+    <b id="sensText">متوسطة</b>
+  </label>
 
-    <script>
-        const display = document.getElementById('display');
+  <input type="range" id="sensitivity"
+    min="1" max="5" value="3">
 
-        // إضافة الرقم أو العملية للشاشة
-        function appendValue(val) {
-            if (display.value === 'خطأ') display.value = '';
-            display.value += val;
-        }
+  <label>مهلة إعادة الإنذار:</label>
+  <select id="cooldown" style="width:100%">
+    <option value="500">نصف ثانية</option>
+    <option value="1200" selected>1.2 ثانية</option>
+    <option value="2000">ثانيتان</option>
+    <option value="4000">4 ثوانٍ</option>
+  </select>
 
-        // مسح الشاشة بالكامل
-        function clearDisplay() {
-            display.value = '';
-        }
+  <label>مدة الإنذار:</label>
+  <select id="alarmDuration" style="width:100%">
+    <option value="2000">ثانيتان</option>
+    <option value="4000">4 ثوانٍ</option>
+    <option value="6000" selected>6 ثوانٍ</option>
+    <option value="10000">10 ثوانٍ</option>
+  </select>
 
-        // حذف آخر رقم
-        function deleteLast() {
-            if (display.value === 'خطأ') {
-                display.value = '';
-            } else {
-                display.value = display.value.slice(0, -1);
-            }
-        }
+  <button id="test">🔊 تجربة الإنذار</button>
+</div>
 
-        // حساب النتيجة
-        function calculate() {
-            try {
-                if (display.value.trim() === '') return;
-                // استبدال النسبة المئوية إن وجدت وحساب المعادلة
-                let expression = display.value.replace(/%/g, '/100');
-                let result = eval(expression);
-                
-                // تقريب الكسور العشرية الطويلة
-                display.value = Number.isInteger(result) ? result : parseFloat(result.toFixed(6));
-            } catch (error) {
-                display.value = 'خطأ';
-            }
-        }
+<div class="card">
+  <h3>📊 لوحة المراقبة</h3>
+  <div class="stat"><span>حالة النظام</span><b id="active">متوقف</b></div>
+  <div class="stat"><span>عدد الحركات</span><b id="total">0</b></div>
+  <div class="stat"><span>آخر حركة</span><b id="direction">-</b></div>
+  <div class="stat"><span>آخر إنذار</span><b id="last">-</b></div>
+</div>
 
-        // دعم الكتابة من لوحة المفاتيح (الكيبورد)
-        document.addEventListener('keydown', function(event) {
-            const key = event.key;
-            if ((key >= '0' && key <= '9') || ['+', '-', '*', '/', '.', '%'].includes(key)) {
-                appendValue(key);
-            } else if (key === 'Enter' || key === '=') {
-                event.preventDefault();
-                calculate();
-            } else if (key === 'Backspace') {
-                deleteLast();
-            } else if (key === 'Escape') {
-                clearDisplay();
-            }
-        });
-    </script>
+<div class="card">
+  <h3>📜 سجل الاكتشافات</h3>
+  <div id="logs"><small>لا توجد اكتشافات حتى الآن</small></div>
+</div>
 
+<canvas id="analysis" width="160" height="120"
+style="display:none"></canvas>
+</main>
+
+<script>
+const video=document.getElementById("video");
+const overlay=document.getElementById("overlay");
+const ctx=overlay.getContext("2d");
+
+const analysis=document.getElementById("analysis");
+const actx=analysis.getContext("2d",{
+  willReadFrequently:true
+});
+
+const W=160,H=120;
+
+let stream=null;
+let running=false;
+let previous=null;
+let timer=null;
+let audio=null;
+
+let total=0;
+let lastAlarm=0;
+let motionActive=false;
+let lastMotionAt=0;
+let startX=0,startY=0;
+let sumX=0,sumY=0,frames=0;
+
+let alarmTimers=[];
+
+function status(message,type="normal"){
+  const el=document.getElementById("status");
+  el.textContent=message;
+  el.className="status "+(
+    type==="danger"?"danger":""
+  );
+}
+
+async function initAudio(){
+  if(!audio){
+    const AC=window.AudioContext||
+             window.webkitAudioContext;
+    if(!AC)throw new Error("الصوت غير مدعوم");
+    audio=new AC();
+  }
+
+  if(audio.state==="suspended"){
+    await audio.resume();
+  }
+}
+
+function beep(freq=1200,duration=250,volume=.85){
+  if(!audio||audio.state!=="running")return;
+
+  const osc=audio.createOscillator();
+  const gain=audio.createGain();
+
+  osc.type="square";
+  osc.frequency.value=freq;
+
+  gain.gain.setValueAtTime(
+    .0001,audio.currentTime
+  );
+
+  gain.gain.exponentialRampToValueAtTime(
+    volume,audio.currentTime+.02
+  );
+
+  gain.gain.setValueAtTime(
+    volume,
+    audio.currentTime+duration/1000-.04
+  );
+
+  gain.gain.exponentialRampToValueAtTime(
+    .0001,
+    audio.currentTime+duration/1000
+  );
+
+  osc.connect(gain);
+  gain.connect(audio.destination);
+
+  osc.start();
+  osc.stop(audio.currentTime+duration/1000);
+}
+
+function clearAlarm(){
+  alarmTimers.forEach(t=>clearTimeout(t));
+  alarmTimers=[];
+}
+
+function alarm(){
+  const now=Date.now();
+  const cooldown=Number(
+    document.getElementById("cooldown").value
+  );
+
+  if(now-lastAlarm<cooldown)return;
+
+  lastAlarm=now;
+  clearAlarm();
+
+  const duration=Number(
+    document.getElementById("alarmDuration").value
+  );
+
+  const interval=400;
+  const repetitions=Math.ceil(duration/interval);
+
+  for(let i=0;i<repetitions;i++){
+    alarmTimers.push(setTimeout(()=>{
+      if(!running)return;
+
+      beep(
+        i%2===0?1500:900,
+        340,
+        .9
+      );
+    },i*interval));
+  }
+
+  document.getElementById("last").textContent=
+    new Date().toLocaleTimeString();
+
+  status("🚨🚨 تم اكتشاف حركة! إنذار فوري","danger");
+}
+
+function log(message){
+  const logs=document.getElementById("logs");
+
+  if(logs.querySelector("small")){
+    logs.innerHTML="";
+  }
+
+  const item=document.createElement("div");
+
+  item.style.cssText=
+    "padding:8px;border-bottom:1px solid #29364b;color:#cbd7ec";
+
+  item.textContent=
+    new Date().toLocaleTimeString()+" — "+message;
+
+  logs.prepend(item);
+
+  while(logs.children.length>15){
+    logs.lastChild.remove();
+  }
+}
+
+function classify(dx,dy){
+  const ax=Math.abs(dx);
+  const ay=Math.abs(dy);
+
+  if(ax<3&&ay<3)return "حركة غير محددة";
+
+  if(ax>ay*1.4){
+    return dx>0?"يمين":"يسار";
+  }
+
+  if(ay>ax*1.4){
+    return dy>0?"أسفل":"أعلى";
+  }
+
+  return "حركة قطرية";
+}
+
+function finishMotion(){
+  if(!motionActive||frames===0)return;
+
+  const endX=sumX/frames;
+  const endY=sumY/frames;
+
+  const type=classify(
+    endX-startX,
+    endY-startY
+  );
+
+  total++;
+
+  document.getElementById("total").textContent=total;
+  document.getElementById("direction").textContent=type;
+
+  log("اكتشاف حركة: "+type);
+
+  alarm();
+
+  motionActive=false;
+  frames=0;
+}
+
+function detect(){
+  if(!running||video.readyState<2)return;
+
+  actx.drawImage(video,0,0,W,H);
+
+  const image=actx.getImageData(0,0,W,H);
+  const data=image.data;
+
+  if(!previous){
+    previous=new Uint8ClampedArray(data);
+    return;
+  }
+
+  const sensitivity=Number(
+    document.getElementById("sensitivity").value
+  );
+
+  const threshold=58-sensitivity*7;
+  const required=75-sensitivity*12;
+
+  let changed=0;
+  let sumPX=0,sumPY=0;
+
+  let minX=W,minY=H,maxX=0,maxY=0;
+
+  for(let y=0;y<H;y+=2){
+    for(let x=0;x<W;x+=2){
+
+      const i=(y*W+x)*4;
+
+      const current=
+        (data[i]+data[i+1]+data[i+2])/3;
+
+      const old=
+        (previous[i]+previous[i+1]+previous[i+2])/3;
+
+      if(Math.abs(current-old)>threshold){
+
+        changed++;
+        sumPX+=x;
+        sumPY+=y;
+
+        minX=Math.min(minX,x);
+        maxX=Math.max(maxX,x);
+        minY=Math.min(minY,y);
+        maxY=Math.max(maxY,y);
+      }
+    }
+  }
+
+  previous.set(data);
+
+  ctx.clearRect(0,0,overlay.width,overlay.height);
+
+  const now=Date.now();
+
+  if(changed>required){
+
+    const cx=sumPX/changed;
+    const cy=sumPY/changed;
+
+    if(!motionActive){
+      motionActive=true;
+
+      startX=cx;
+      startY=cy;
+
+      sumX=0;
+      sumY=0;
+      frames=0;
+    }
+
+    sumX+=cx;
+    sumY+=cy;
+    frames++;
+
+    lastMotionAt=now;
+
+    const sx=overlay.width/W;
+    const sy=overlay.height/H;
+
+    ctx.strokeStyle="#ff3030";
+    ctx.lineWidth=4;
+
+    ctx.strokeRect(
+      minX*sx,
+      minY*sy,
+      (maxX-minX)*sx,
+      (maxY-minY)*sy
+    );
+
+    ctx.fillStyle="#ff3030";
+    ctx.font="bold 18px Arial";
+    ctx.fillText("MOTION",15,30);
+
+  }else if(
+    motionActive &&
+    now-lastMotionAt>650
+  ){
+    finishMotion();
+  }
+}
+
+async function loadCameras(){
+  const devices=
+    await navigator.mediaDevices.enumerateDevices();
+
+  const cameras=
+    devices.filter(d=>d.kind==="videoinput");
+
+  const select=document.getElementById("camera");
+  select.innerHTML="";
+
+  cameras.forEach((c,i)=>{
+    const opt=document.createElement("option");
+    opt.value=c.deviceId;
+    opt.textContent=c.label||"كاميرا "+(i+1);
+    select.appendChild(opt);
+  });
+
+  const wide=cameras.find(c=>
+    /ultra.?wide|0.5x/i.test(c.label)
+  );
+
+  const rear=cameras.find(c=>
+    /back|rear|environment/i.test(c.label)
+  );
+
+  if(wide||rear){
+    select.value=(wide||rear).deviceId;
+  }
+}
+
+async function startCamera(){
+  try{
+    await initAudio();
+
+    const id=document.getElementById("camera").value;
+
+    stream=await navigator.mediaDevices.getUserMedia({
+      audio:false,
+      video:id
+        ?{deviceId:{exact:id}}
+        :{facingMode:{ideal:"environment"}}
+    });
+
+    video.srcObject=stream;
+    await video.play();
+
+    await loadCameras();
+
+    overlay.width=video.videoWidth;
+    overlay.height=video.videoHeight;
+
+    previous=null;
+    motionActive=false;
+    running=true;
+
+    timer=setInterval(detect,120);
+
+    document.getElementById("start").disabled=true;
+    document.getElementById("stop").disabled=false;
+    document.getElementById("active").textContent="يعمل";
+
+    status("🟢 الرصد نشط — في انتظار الحركة");
+
+  }catch(e){
+    status("تعذر تشغيل الكاميرا: "+e.message,"danger");
+    stopCamera();
+  }
+}
+
+function stopCamera(){
+  running=false;
+  clearInterval(timer);
+  clearAlarm();
+
+  if(stream){
+    stream.getTracks().forEach(t=>t.stop());
+    stream=null;
+  }
+
+  video.srcObject=null;
+  previous=null;
+  motionActive=false;
+
+  ctx.clearRect(0,0,overlay.width,overlay.height);
+
+  document.getElementById("start").disabled=false;
+  document.getElementById("stop").disabled=true;
+  document.getElementById("active").textContent="متوقف";
+
+  status("النظام متوقف");
+}
+
+document.getElementById("start").onclick=startCamera;
+document.getElementById("stop").onclick=stopCamera;
+
+document.getElementById("test").onclick=async()=>{
+  try{
+    await initAudio();
+
+    // تجربة صوتية مستقلة
+    for(let i=0;i<6;i++){
+      setTimeout(()=>{
+        beep(i%2?900:1500,350,.9);
+      },i*400);
+    }
+  }catch(e){
+    alert(e.message);
+  }
+};
+
+document.getElementById("sensitivity").oninput=e=>{
+  const names=[
+    "منخفضة",
+    "منخفضة نسبياً",
+    "متوسطة",
+    "مرتفعة",
+    "عالية جداً"
+  ];
+
+  document.getElementById("sensText").textContent=
+    names[Number(e.target.value)-1];
+};
+
+document.getElementById("camera").onchange=async()=>{
+  if(running){
+    stopCamera();
+    await startCamera();
+  }
+};
+
+window.addEventListener("pagehide",stopCamera);
+
+</script>
 </body>
 </html>
